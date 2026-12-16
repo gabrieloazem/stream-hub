@@ -7,654 +7,499 @@
     <!-- Bootstrap 5.3 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Bootstrap Icons -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <!-- Supabase JS v2 -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <style>
         :root {
-            --card-radius: 12px;
-            --transition-speed: 0.25s;
+            --card-bg-dark: #1e1e26;
+            --card-bg-light: #ffffff;
         }
-
-        [data-bs-theme="dark"] {
-            --bg-body: #0f1115;
-            --bg-surface: #181b21;
-            --bg-surface-hover: #22262f;
-            --border-color: rgba(255, 255, 255, 0.08);
-        }
-
-        [data-bs-theme="light"] {
-            --bg-body: #f4f6f9;
-            --bg-surface: #ffffff;
-            --bg-surface-hover: #f8fafc;
-            --border-color: rgba(0, 0, 0, 0.08);
-        }
-
         body {
-            background-color: var(--bg-body);
-            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-            transition: background-color var(--transition-speed), color var(--transition-speed);
-            padding-bottom: 80px;
+            transition: background-color 0.3s ease, color 0.3s ease;
+            min-height: 100vh;
         }
-
-        .navbar-custom {
-            background-color: var(--bg-surface);
-            border-bottom: 1px solid var(--border-color);
-            backdrop-filter: blur(10px);
+        [data-bs-theme="dark"] body {
+            background-color: #121218;
         }
-
-        .brand-logo {
-            font-weight: 800;
-            letter-spacing: -0.5px;
-            background: linear-gradient(135deg, #6366f1, #ec4899);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+        [data-bs-theme="light"] body {
+            background-color: #f4f6f9;
         }
-
-        .filter-panel {
-            background-color: var(--bg-surface);
-            border: 1px solid var(--border-color);
-            border-radius: var(--card-radius);
-        }
-
         .stream-card {
-            background-color: var(--bg-surface);
-            border: 1px solid var(--border-color);
-            border-radius: var(--card-radius);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            border: none;
             overflow: hidden;
-            transition: transform var(--transition-speed) ease, box-shadow var(--transition-speed) ease;
-            height: 100%;
-            display: flex;
-            flex-direction: column;
         }
-
+        [data-bs-theme="dark"] .stream-card {
+            background-color: var(--card-bg-dark);
+        }
+        [data-bs-theme="light"] .stream-card {
+            background-color: var(--card-bg-light);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
         .stream-card:hover {
             transform: translateY(-4px);
-            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.25);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.25);
         }
-
-        /* Card / Capa em formato 16:9 */
-        .thumb-16-9 {
+        .thumb-wrapper {
             position: relative;
             width: 100%;
             aspect-ratio: 16 / 9;
-            background-color: #1f242d;
+            background-color: #2b2b36;
             overflow: hidden;
         }
-
-        .thumb-16-9 img {
+        .thumb-wrapper img {
             width: 100%;
             height: 100%;
             object-fit: cover;
-            transition: transform 0.35s ease;
         }
-
-        .stream-card:hover .thumb-16-9 img {
-            transform: scale(1.04);
-        }
-
         .category-badge {
             position: absolute;
-            top: 10px;
-            left: 10px;
-            font-size: 0.72rem;
-            font-weight: 600;
-            padding: 4px 10px;
-            border-radius: 20px;
-            backdrop-filter: blur(6px);
-            background: rgba(15, 17, 21, 0.78);
-            color: #fff;
-            border: 1px solid rgba(255, 255, 255, 0.15);
-        }
-
-        .card-actions-overlay {
-            position: absolute;
             top: 8px;
-            right: 8px;
-            display: flex;
-            gap: 6px;
-        }
-
-        .btn-icon-overlay {
-            width: 32px;
-            height: 32px;
-            border-radius: 8px;
-            border: 1px solid rgba(255, 255, 255, 0.18);
-            background: rgba(15, 17, 21, 0.78);
-            color: #fff;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            backdrop-filter: blur(6px);
-            transition: background 0.2s, transform 0.15s;
-        }
-
-        .btn-icon-overlay:hover {
-            background: rgba(99, 102, 241, 0.9);
-            color: #fff;
-            transform: scale(1.06);
-        }
-
-        .btn-icon-overlay.btn-del:hover {
-            background: rgba(220, 38, 38, 0.9);
-        }
-
-        .platform-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 5px 11px;
-            border-radius: 8px;
-            font-size: 0.78rem;
+            left: 8px;
+            font-size: 0.75rem;
             font-weight: 600;
+            backdrop-filter: blur(4px);
+        }
+        .platform-btn {
+            font-size: 0.85rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 6px;
             text-decoration: none;
-            transition: opacity 0.2s, transform 0.15s;
-            border: 1px solid var(--border-color);
-        }
-
-        .platform-pill:hover {
-            opacity: 0.88;
-            transform: translateY(-1px);
-        }
-
-        .plat-youtube { background-color: rgba(255, 0, 0, 0.14); color: #ff4d4d; border-color: rgba(255, 0, 0, 0.28); }
-        .plat-prime { background-color: rgba(0, 168, 225, 0.14); color: #00a8e1; border-color: rgba(0, 168, 225, 0.28); }
-        .plat-crunchyroll { background-color: rgba(244, 117, 33, 0.14); color: #f47521; border-color: rgba(244, 117, 33, 0.28); }
-        .plat-netflix { background-color: rgba(229, 9, 20, 0.14); color: #e50914; border-color: rgba(229, 9, 20, 0.28); }
-        .plat-disney { background-color: rgba(17, 60, 207, 0.18); color: #4f7cff; border-color: rgba(79, 124, 255, 0.32); }
-
-        .fab-add {
-            position: fixed;
-            bottom: 24px;
-            right: 24px;
-            width: 56px;
-            height: 56px;
-            border-radius: 50%;
-            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.45);
-            z-index: 1030;
-            display: flex;
+            display: inline-flex;
             align-items: center;
-            justify-content: center;
-            font-size: 1.5rem;
+            gap: 4px;
+            font-weight: 600;
+            transition: opacity 0.2s;
         }
+        .platform-btn:hover {
+            opacity: 0.85;
+        }
+        .btn-youtube { background-color: #FF0000; color: #fff; }
+        .btn-prime { background-color: #00A8E1; color: #fff; }
+        .btn-crunchyroll { background-color: #F47521; color: #fff; }
+        .btn-netflix { background-color: #E50914; color: #fff; }
+        .btn-disney { background-color: #113CCF; color: #fff; }
 
-        .modal-content {
-            background-color: var(--bg-surface);
-            border: 1px solid var(--border-color);
-            border-radius: 16px;
+        .img-preview {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            object-fit: cover;
+            border-radius: 8px;
+            background-color: #2b2b36;
+            display: none;
         }
     </style>
 </head>
 <body>
 
     <!-- Navbar -->
-    <nav class="navbar navbar-custom sticky-top py-3 mb-4">
-        <div class="container d-flex justify-content-between align-items-center">
-            <a class="navbar-brand d-flex align-items-center gap-2 m-0" href="#">
-                <i class="bi bi-play-circle-fill fs-3 text-primary"></i>
-                <span class="brand-logo fs-4">StreamHub</span>
+    <nav class="navbar navbar-expand-lg border-bottom sticky-top bg-body-tertiary">
+        <div class="container">
+            <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="#">
+                <i class="bi bi-play-circle-fill text-danger fs-4"></i>
+                StreamHub
             </a>
-
             <div class="d-flex align-items-center gap-2">
-                <button id="themeToggle" class="btn btn-outline-secondary btn-sm rounded-pill px-3" title="Alternar tema">
+                <button class="btn btn-outline-secondary btn-sm" id="themeToggle" title="Alternar Tema">
                     <i class="bi bi-sun-fill" id="themeIcon"></i>
-                    <span class="d-none d-sm-inline ms-1" id="themeLabel">Light</span>
                 </button>
-                <button class="btn btn-primary btn-sm rounded-pill px-3 d-none d-md-inline-flex align-items-center gap-1" onclick="openAddModal()">
+                <button class="btn btn-primary btn-sm" onclick="openModal()">
                     <i class="bi bi-plus-lg"></i> Novo Título
                 </button>
             </div>
         </div>
     </nav>
 
-    <!-- Conteúdo Principal -->
-    <main class="container">
-        <!-- Painel de Filtros e Busca -->
-        <section class="filter-panel p-3 p-md-4 mb-4 shadow-sm">
-            <div class="row g-3 align-items-end">
-                <div class="col-12 col-md-4">
-                    <label for="searchInput" class="form-label small fw-semibold text-secondary mb-1">Buscar Título</label>
-                    <div class="input-group">
-                        <span class="input-group-text bg-transparent"><i class="bi bi-search"></i></span>
-                        <input type="text" id="searchInput" class="form-control" placeholder="Digite o nome..." oninput="applyFilters()">
-                    </div>
-                </div>
-
-                <div class="col-6 col-md-3">
-                    <label for="filterPlataforma" class="form-label small fw-semibold text-secondary mb-1">Plataforma</label>
-                    <select id="filterPlataforma" class="form-select" onchange="applyFilters()">
-                        <option value="">Todas as Plataformas</option>
-                        <option value="netflix">Netflix</option>
-                        <option value="prime">Prime Video</option>
-                        <option value="crunchyroll">Crunchyroll</option>
-                        <option value="disney">Disney+</option>
-                        <option value="youtube">YouTube</option>
-                    </select>
-                </div>
-
-                <div class="col-6 col-md-3">
-                    <label for="filterCategoria" class="form-label small fw-semibold text-secondary mb-1">Categoria</label>
-                    <select id="filterCategoria" class="form-select" onchange="applyFilters()">
-                        <option value="">Todas as Categorias</option>
-                        <option value="Filme">Filme</option>
-                        <option value="Série">Série</option>
-                        <option value="Anime">Anime</option>
-                    </select>
-                </div>
-
-                <div class="col-12 col-md-2 d-grid">
-                    <button class="btn btn-outline-secondary" onclick="resetFilters()">
-                        <i class="bi bi-arrow-counterclockwise me-1"></i> Limpar
-                    </button>
+    <!-- Main Content -->
+    <main class="container py-4">
+        <!-- Filters -->
+        <div class="row g-2 mb-4 align-items-end">
+            <div class="col-12 col-md-4">
+                <label class="form-label small fw-semibold mb-1">Buscar</label>
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                    <input type="text" id="filterSearch" class="form-control" placeholder="Pesquisar título...">
                 </div>
             </div>
-
-            <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top" style="border-color: var(--border-color) !important;">
-                <small class="text-secondary" id="resultCount">Carregando catálogo...</small>
-                <small class="text-secondary"><i class="bi bi-sort-alpha-down me-1"></i>Ordem Alfabética (A-Z)</small>
+            <div class="col-6 col-md-3">
+                <label class="form-label small fw-semibold mb-1">Categoria</label>
+                <select id="filterCategoria" class="form-select form-select-sm">
+                    <option value="">Todas</option>
+                    <option value="Filme">Filme</option>
+                    <option value="Série">Série</option>
+                    <option value="Anime">Anime</option>
+                </select>
             </div>
-        </section>
-
-        <!-- Alerta de Erro / Status -->
-        <div id="alertBox" class="alert alert-danger d-none" role="alert"></div>
-
-        <!-- Loading Spinner -->
-        <div id="loadingSpinner" class="text-center py-5">
-            <div class="spinner-border text-primary" role="status">
-                <span class="visually-hidden">Carregando...</span>
+            <div class="col-6 col-md-3">
+                <label class="form-label small fw-semibold mb-1">Plataforma</label>
+                <select id="filterPlataforma" class="form-select form-select-sm">
+                    <option value="">Todas</option>
+                    <option value="link_youtube">YouTube</option>
+                    <option value="link_prime">Prime Video</option>
+                    <option value="link_crunchyroll">Crunchyroll</option>
+                    <option value="link_netflix">Netflix</option>
+                    <option value="link_disney">Disney+</option>
+                </select>
             </div>
-            <p class="text-secondary mt-2 small">Sincronizando com Supabase...</p>
+            <div class="col-12 col-md-2">
+                <button class="btn btn-outline-secondary btn-sm w-100" onclick="clearFilters()">
+                    <i class="bi bi-x-circle"></i> Limpar
+                </button>
+            </div>
         </div>
 
-        <!-- Grid de Cards -->
-        <div id="streamsGrid" class="row g-4"></div>
+        <!-- Status / Counter -->
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="text-body-secondary small" id="resultsCount">Carregando...</span>
+        </div>
 
-        <!-- Estado Vazio -->
-        <div id="emptyState" class="text-center py-5 d-none">
-            <i class="bi bi-film display-4 text-secondary"></i>
-            <h5 class="mt-3">Nenhum título encontrado</h5>
-            <p class="text-secondary small">Tente ajustar os filtros ou adicione um novo item ao catálogo.</p>
+        <!-- Grid -->
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-4" id="streamsGrid">
+            <!-- Cards inseridos via JS -->
         </div>
     </main>
 
-    <!-- Botão Flutuante Mobile -->
-    <button class="btn btn-primary fab-add d-md-none" onclick="openAddModal()" title="Adicionar Título">
-        <i class="bi bi-plus-lg"></i>
-    </button>
-
-    <!-- Modal Cadastro / Edição -->
+    <!-- Modal Add/Edit -->
     <div class="modal fade" id="streamModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-lg">
             <div class="modal-content">
-                <form id="streamForm" onsubmit="handleFormSubmit(event)">
-                    <div class="modal-header border-bottom" style="border-color: var(--border-color) !important;">
-                        <h5 class="modal-title fw-bold" id="modalTitle">Novo Título</h5>
+                <form id="streamForm">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="modalTitle">Novo Título</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
                     </div>
                     <div class="modal-body">
                         <input type="hidden" id="streamId">
-
+                        
                         <div class="row g-3">
                             <div class="col-12 col-md-8">
-                                <label for="titulo" class="form-label fw-semibold">Título *</label>
-                                <input type="text" class="form-control" id="titulo" required placeholder="Ex: Attack on Titan">
+                                <label class="form-label">Título *</label>
+                                <input type="text" id="titulo" class="form-control" required placeholder="Ex: Attack on Titan">
                             </div>
-
                             <div class="col-12 col-md-4">
-                                <label for="categoria" class="form-label fw-semibold">Categoria *</label>
-                                <select class="form-select" id="categoria" required>
+                                <label class="form-label">Categoria *</label>
+                                <select id="categoria" class="form-select" required>
                                     <option value="Filme">Filme</option>
                                     <option value="Série">Série</option>
                                     <option value="Anime">Anime</option>
                                 </select>
                             </div>
 
+                            <!-- Foto: URL ou Upload -->
                             <div class="col-12">
-                                <label for="foto" class="form-label fw-semibold">URL da Capa (16:9)</label>
-                                <input type="url" class="form-control" id="foto" placeholder="https://exemplo.com/imagem-16x9.jpg">
+                                <label class="form-label">Capa (16:9) — Link ou Upload</label>
+                                <div class="row g-2">
+                                    <div class="col-12 col-md-7">
+                                        <input type="url" id="fotoUrl" class="form-control form-control-sm" placeholder="Cole a URL da imagem (https://...)">
+                                    </div>
+                                    <div class="col-12 col-md-5">
+                                        <input type="file" id="fotoFile" class="form-control form-control-sm" accept="image/*">
+                                    </div>
+                                </div>
+                                <img id="fotoPreview" class="img-preview mt-2" alt="Pré-visualização">
                             </div>
 
-                            <div class="col-12">
-                                <hr class="my-2 opacity-25">
-                                <p class="small fw-semibold text-secondary mb-2">
-                                    <i class="bi bi-link-45deg me-1"></i>Links das Plataformas Disponíveis
-                                </p>
-                            </div>
-
-                            <div class="col-12 col-md-6">
-                                <label for="link_netflix" class="form-label small">Netflix</label>
-                                <input type="url" class="form-control form-control-sm" id="link_netflix" placeholder="https://www.netflix.com/...">
-                            </div>
-
-                            <div class="col-12 col-md-6">
-                                <label for="link_prime" class="form-label small">Prime Video</label>
-                                <input type="url" class="form-control form-control-sm" id="link_prime" placeholder="https://www.primevideo.com/...">
-                            </div>
+                            <div class="col-12"><hr class="my-1"></div>
+                            <div class="col-12"><small class="text-body-secondary fw-semibold">Links das Plataformas (preencha onde estiver disponível)</small></div>
 
                             <div class="col-12 col-md-6">
-                                <label for="link_crunchyroll" class="form-label small">Crunchyroll</label>
-                                <input type="url" class="form-control form-control-sm" id="link_crunchyroll" placeholder="https://www.crunchyroll.com/...">
+                                <label class="form-label small"><i class="bi bi-youtube text-danger"></i> YouTube</label>
+                                <input type="url" id="link_youtube" class="form-control form-control-sm" placeholder="https://youtube.com/...">
                             </div>
-
                             <div class="col-12 col-md-6">
-                                <label for="link_disney" class="form-label small">Disney+</label>
-                                <input type="url" class="form-control form-control-sm" id="link_disney" placeholder="https://www.disneyplus.com/...">
+                                <label class="form-label small"><i class="bi bi-play-btn-fill text-info"></i> Prime Video</label>
+                                <input type="url" id="link_prime" class="form-control form-control-sm" placeholder="https://primevideo.com/...">
                             </div>
-
-                            <div class="col-12">
-                                <label for="link_youtube" class="form-label small">YouTube</label>
-                                <input type="url" class="form-control form-control-sm" id="link_youtube" placeholder="https://www.youtube.com/...">
+                            <div class="col-12 col-md-6">
+                                <label class="form-label small"><i class="bi bi-film text-warning"></i> Crunchyroll</label>
+                                <input type="url" id="link_crunchyroll" class="form-control form-control-sm" placeholder="https://crunchyroll.com/...">
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label class="form-label small"><i class="bi bi-tv text-danger"></i> Netflix</label>
+                                <input type="url" id="link_netflix" class="form-control form-control-sm" placeholder="https://netflix.com/...">
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label class="form-label small"><i class="bi bi-stars text-primary"></i> Disney+</label>
+                                <input type="url" id="link_disney" class="form-control form-control-sm" placeholder="https://disneyplus.com/...">
                             </div>
                         </div>
                     </div>
-                    <div class="modal-footer border-top" style="border-color: var(--border-color) !important;">
-                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
-                        <button type="submit" class="btn btn-primary px-4" id="btnSave">
-                            <i class="bi bi-check-lg me-1"></i> Salvar
-                        </button>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary" id="saveBtn">Salvar</button>
                     </div>
                 </form>
             </div>
         </div>
     </div>
 
-    <!-- Bootstrap Bundle JS -->
+    <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Supabase JS v2 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
     <script>
-        // Configuração Supabase
+        // 1. Configuração Supabase
         const SUPABASE_URL = 'https://zdriboihloujzdjgtbmq.supabase.co';
         const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inpkcmlib2lobG91anpkamd0Ym1xIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg1MDc0MDIsImV4cCI6MjA5NDA4MzQwMn0.GqD3hDxuytt9HSHfqF0S5PR0er01Hq9Z6VMZhU3InGc';
-        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
         let allStreams = [];
-        let streamModalInstance = null;
-
-        const FALLBACK_IMG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='360' viewBox='0 0 640 360'%3E%3Crect width='640' height='360' fill='%231e222b'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%236c757d' font-family='sans-serif' font-size='22'%3ESem Imagem (16:9)%3C/text%3E%3C/svg%3E";
+        let uploadedBase64 = '';
+        let bsModal;
 
         // Inicialização
         document.addEventListener('DOMContentLoaded', () => {
+            bsModal = new bootstrap.Modal(document.getElementById('streamModal'));
             initTheme();
-            streamModalInstance = new bootstrap.Modal(document.getElementById('streamModal'));
-            fetchStreams();
+            loadStreams();
+
+            // Eventos de filtro
+            document.getElementById('filterSearch').addEventListener('input', renderStreams);
+            document.getElementById('filterCategoria').addEventListener('change', renderStreams);
+            document.getElementById('filterPlataforma').addEventListener('change', renderStreams);
+
+            // Eventos de imagem (URL e Upload)
+            document.getElementById('fotoUrl').addEventListener('input', (e) => {
+                uploadedBase64 = '';
+                document.getElementById('fotoFile').value = '';
+                updatePreview(e.target.value);
+            });
+
+            document.getElementById('fotoFile').addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    uploadedBase64 = ev.target.result;
+                    document.getElementById('fotoUrl').value = '';
+                    updatePreview(uploadedBase64);
+                };
+                reader.readAsDataURL(file);
+            });
+
+            // Submit do formulário
+            document.getElementById('streamForm').addEventListener('submit', saveStream);
         });
 
-        // Gerenciamento de Tema Dark / Light
+        // Tema Dark / Light
         function initTheme() {
-            const savedTheme = localStorage.getItem('streamhub_theme') || 'dark';
-            setTheme(savedTheme);
-
+            const saved = localStorage.getItem('streamhub-theme') || 'dark';
+            applyTheme(saved);
             document.getElementById('themeToggle').addEventListener('click', () => {
                 const current = document.documentElement.getAttribute('data-bs-theme');
-                const next = current === 'dark' ? 'light' : 'dark';
-                setTheme(next);
+                applyTheme(current === 'dark' ? 'light' : 'dark');
             });
         }
 
-        function setTheme(theme) {
+        function applyTheme(theme) {
             document.documentElement.setAttribute('data-bs-theme', theme);
-            localStorage.setItem('streamhub_theme', theme);
+            localStorage.setItem('streamhub-theme', theme);
             const icon = document.getElementById('themeIcon');
-            const label = document.getElementById('themeLabel');
-            if (theme === 'dark') {
-                icon.className = 'bi bi-sun-fill';
-                label.textContent = 'Light';
-            } else {
-                icon.className = 'bi bi-moon-stars-fill';
-                label.textContent = 'Dark';
-            }
+            icon.className = theme === 'dark' ? 'bi bi-sun-fill' : 'bi bi-moon-stars-fill';
         }
 
-        // Buscar registros ordenados alfabeticamente
-        async function fetchStreams() {
-            showLoading(true);
-            hideAlert();
-
-            const { data, error } = await supabaseClient
+        // Carregar dados em ordem alfabética crescente
+        async function loadStreams() {
+            const { data, error } = await db
                 .from('streams')
                 .select('*')
                 .order('titulo', { ascending: true });
 
-            showLoading(false);
-
             if (error) {
-                showAlert('Erro ao carregar dados do Supabase: ' + error.message);
+                console.error('Erro ao carregar:', error);
+                document.getElementById('resultsCount').textContent = 'Erro ao carregar dados do Supabase.';
                 return;
             }
 
-            // Ordenação alfabética crescente garantida (pt-BR)
             allStreams = (data || []).sort((a, b) =>
                 (a.titulo || '').localeCompare(b.titulo || '', 'pt-BR', { sensitivity: 'base' })
             );
-
-            applyFilters();
+            renderStreams();
         }
 
-        // Aplicar Filtros de Busca, Plataforma e Categoria
-        function applyFilters() {
-            const searchTerm = document.getElementById('searchInput').value.trim().toLowerCase();
-            const selectedPlat = document.getElementById('filterPlataforma').value;
-            const selectedCat = document.getElementById('filterCategoria').value;
+        // Renderizar Cards
+        function renderStreams() {
+            const search = document.getElementById('filterSearch').value.trim().toLowerCase();
+            const cat = document.getElementById('filterCategoria').value;
+            const plat = document.getElementById('filterPlataforma').value;
 
             const filtered = allStreams.filter(item => {
-                const matchTitle = !searchTerm || (item.titulo || '').toLowerCase().includes(searchTerm);
-                const matchCat = !selectedCat || item.categoria === selectedCat;
-
-                let matchPlat = true;
-                if (selectedPlat === 'youtube') matchPlat = Boolean(item.link_youtube && item.link_youtube.trim());
-                else if (selectedPlat === 'prime') matchPlat = Boolean(item.link_prime && item.link_prime.trim());
-                else if (selectedPlat === 'crunchyroll') matchPlat = Boolean(item.link_crunchyroll && item.link_crunchyroll.trim());
-                else if (selectedPlat === 'netflix') matchPlat = Boolean(item.link_netflix && item.link_netflix.trim());
-                else if (selectedPlat === 'disney') matchPlat = Boolean(item.link_disney && item.link_disney.trim());
-
-                return matchTitle && matchCat && matchPlat;
+                const matchSearch = !search || (item.titulo || '').toLowerCase().includes(search);
+                const matchCat = !cat || item.categoria === cat;
+                const matchPlat = !plat || (item[plat] && item[plat].trim() !== '');
+                return matchSearch && matchCat && matchPlat;
             });
 
-            renderGrid(filtered);
-        }
+            document.getElementById('resultsCount').textContent =
+                `${filtered.length} ${filtered.length === 1 ? 'título encontrado' : 'títulos encontrados'}`;
 
-        function resetFilters() {
-            document.getElementById('searchInput').value = '';
-            document.getElementById('filterPlataforma').value = '';
-            document.getElementById('filterCategoria').value = '';
-            applyFilters();
-        }
-
-        // Renderizar Cards 16:9
-        function renderGrid(items) {
             const grid = document.getElementById('streamsGrid');
-            const emptyState = document.getElementById('emptyState');
-            const resultCount = document.getElementById('resultCount');
-
-            resultCount.textContent = `${items.length} ${items.length === 1 ? 'título encontrado' : 'títulos encontrados'}`;
-
-            if (items.length === 0) {
-                grid.innerHTML = '';
-                emptyState.classList.remove('d-none');
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-12 text-center py-5 text-body-secondary">
+                    <i class="bi bi-film fs-1 d-block mb-2"></i>
+                    Nenhum título encontrado.
+                </div>`;
                 return;
             }
 
-            emptyState.classList.add('d-none');
+            const placeholderImg = 'https://via.placeholder.com/640x360/2b2b36/aaaaaa?text=Sem+Capa';
 
-            grid.innerHTML = items.map(item => {
-                const platforms = getItemPlatforms(item);
-                const imgSrc = (item.foto && item.foto.trim()) ? escapeHtml(item.foto.trim()) : FALLBACK_IMG;
+            grid.innerHTML = filtered.map(item => {
+                const platforms = [
+                    { key: 'link_youtube', label: 'YouTube', icon: 'bi-youtube', cls: 'btn-youtube' },
+                    { key: 'link_prime', label: 'Prime', icon: 'bi-play-btn-fill', cls: 'btn-prime' },
+                    { key: 'link_crunchyroll', label: 'Crunchyroll', icon: 'bi-film', cls: 'btn-crunchyroll' },
+                    { key: 'link_netflix', label: 'Netflix', icon: 'bi-tv', cls: 'btn-netflix' },
+                    { key: 'link_disney', label: 'Disney+', icon: 'bi-stars', cls: 'btn-disney' },
+                ].filter(p => item[p.key] && item[p.key].trim() !== '');
 
-                const platformsHtml = platforms.length > 0
-                    ? platforms.map(p => `
-                        <a href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer" class="platform-pill ${p.cssClass}" title="Assistir em ${p.name}">
-                            <i class="bi ${p.icon} fs-6"></i>
-                            <span>${p.name}</span>
-                            <i class="bi bi-box-arrow-up-right" style="font-size: 0.7rem;"></i>
-                        </a>
-                    `).join('')
-                    : `<span class="text-secondary small fst-italic">Nenhuma plataforma cadastrada</span>`;
+                const badgesHtml = platforms.map(p =>
+                    `<a href="${escapeAttr(item[p.key])}" target="_blank" rel="noopener noreferrer" class="platform-btn ${p.cls}" title="Abrir no ${p.label}">
+                        <i class="bi ${p.icon}"></i>
+                    </a>`
+                ).join('');
+
+                const catColor = item.categoria === 'Anime' ? 'bg-warning text-dark' :
+                                 item.categoria === 'Série' ? 'bg-info text-dark' : 'bg-danger';
 
                 return `
-                    <div class="col-12 col-sm-6 col-lg-4">
-                        <article class="stream-card">
-                            <div class="thumb-16-9">
-                                <img src="${imgSrc}" alt="${escapeHtml(item.titulo)}" onerror="this.onerror=null;this.src='${FALLBACK_IMG}';">
-                                <span class="category-badge">${escapeHtml(item.categoria || 'Sem Categoria')}</span>
-                                <div class="card-actions-overlay">
-                                    <button class="btn-icon-overlay" onclick="openEditModal(${item.id})" title="Editar">
-                                        <i class="bi bi-pencil-fill small"></i>
+                    <div class="col">
+                        <div class="card stream-card h-100">
+                            <div class="thumb-wrapper">
+                                <img src="${escapeAttr(item.foto || placeholderImg)}" alt="${escapeAttr(item.titulo)}" onerror="this.src='${placeholderImg}'">
+                                <span class="badge ${catColor} category-badge">${escapeHtml(item.categoria || 'Outro')}</span>
+                            </div>
+                            <div class="card-body d-flex flex-column p-3">
+                                <h6 class="card-title fw-bold text-truncate mb-2" title="${escapeAttr(item.titulo)}">${escapeHtml(item.titulo)}</h6>
+                                <div class="d-flex flex-wrap gap-1 mb-3">
+                                    ${badgesHtml || '<span class="small text-body-secondary">Sem links</span>'}
+                                </div>
+                                <div class="mt-auto d-flex justify-content-end gap-1">
+                                    <button class="btn btn-outline-primary btn-sm" onclick="editStream(${item.id})" title="Editar">
+                                        <i class="bi bi-pencil"></i>
                                     </button>
-                                    <button class="btn-icon-overlay btn-del" onclick="deleteStream(${item.id})" title="Excluir">
-                                        <i class="bi bi-trash-fill small"></i>
+                                    <button class="btn btn-outline-danger btn-sm" onclick="deleteStream(${item.id}, '${escapeAttr(item.titulo)}')" title="Excluir">
+                                        <i class="bi bi-trash"></i>
                                     </button>
                                 </div>
                             </div>
-                            <div class="p-3 d-flex flex-column flex-grow-1 justify-content-between">
-                                <h6 class="fw-bold mb-3 text-truncate" title="${escapeHtml(item.titulo)}">
-                                    ${escapeHtml(item.titulo)}
-                                </h6>
-                                <div class="d-flex flex-wrap gap-2">
-                                    ${platformsHtml}
-                                </div>
-                            </div>
-                        </article>
+                        </div>
                     </div>
                 `;
             }).join('');
         }
 
-        function getItemPlatforms(item) {
-            const list = [];
-            if (item.link_netflix && item.link_netflix.trim()) {
-                list.push({ name: 'Netflix', url: item.link_netflix.trim(), cssClass: 'plat-netflix', icon: 'bi-link-45deg' });
-            }
-            if (item.link_prime && item.link_prime.trim()) {
-                list.push({ name: 'Prime Video', url: item.link_prime.trim(), cssClass: 'plat-prime', icon: 'bi-link-45deg' });
-            }
-            if (item.link_crunchyroll && item.link_crunchyroll.trim()) {
-                list.push({ name: 'Crunchyroll', url: item.link_crunchyroll.trim(), cssClass: 'plat-crunchyroll', icon: 'bi-link-45deg' });
-            }
-            if (item.link_disney && item.link_disney.trim()) {
-                list.push({ name: 'Disney+', url: item.link_disney.trim(), cssClass: 'plat-disney', icon: 'bi-link-45deg' });
-            }
-            if (item.link_youtube && item.link_youtube.trim()) {
-                list.push({ name: 'YouTube', url: item.link_youtube.trim(), cssClass: 'plat-youtube', icon: 'bi-youtube' });
-            }
-            return list;
+        function clearFilters() {
+            document.getElementById('filterSearch').value = '';
+            document.getElementById('filterCategoria').value = '';
+            document.getElementById('filterPlataforma').value = '';
+            renderStreams();
         }
 
-        // Abrir Modal para Adicionar
-        function openAddModal() {
+        // Modal Novo / Editar
+        function openModal() {
             document.getElementById('streamForm').reset();
             document.getElementById('streamId').value = '';
             document.getElementById('modalTitle').textContent = 'Novo Título';
-            streamModalInstance.show();
+            uploadedBase64 = '';
+            updatePreview('');
+            bsModal.show();
         }
 
-        // Abrir Modal para Editar
-        function openEditModal(id) {
+        function editStream(id) {
             const item = allStreams.find(s => s.id === id);
             if (!item) return;
 
             document.getElementById('streamId').value = item.id;
+            document.getElementById('modalTitle').textContent = 'Editar Título';
             document.getElementById('titulo').value = item.titulo || '';
             document.getElementById('categoria').value = item.categoria || 'Filme';
-            document.getElementById('foto').value = item.foto || '';
-            document.getElementById('link_netflix').value = item.link_netflix || '';
+            document.getElementById('link_youtube').value = item.link_youtube || '';
             document.getElementById('link_prime').value = item.link_prime || '';
             document.getElementById('link_crunchyroll').value = item.link_crunchyroll || '';
+            document.getElementById('link_netflix').value = item.link_netflix || '';
             document.getElementById('link_disney').value = item.link_disney || '';
-            document.getElementById('link_youtube').value = item.link_youtube || '';
 
-            document.getElementById('modalTitle').textContent = 'Editar Título';
-            streamModalInstance.show();
+            document.getElementById('fotoFile').value = '';
+            if (item.foto && item.foto.startsWith('data:image')) {
+                uploadedBase64 = item.foto;
+                document.getElementById('fotoUrl').value = '';
+            } else {
+                uploadedBase64 = '';
+                document.getElementById('fotoUrl').value = item.foto || '';
+            }
+            updatePreview(item.foto || '');
+            bsModal.show();
         }
 
-        // Salvar (Insert ou Update)
-        async function handleFormSubmit(event) {
-            event.preventDefault();
+        function updatePreview(src) {
+            const img = document.getElementById('fotoPreview');
+            if (src && src.trim() !== '') {
+                img.src = src;
+                img.style.display = 'block';
+            } else {
+                img.style.display = 'none';
+                img.src = '';
+            }
+        }
 
-            const btnSave = document.getElementById('btnSave');
-            btnSave.disabled = true;
-
+        // Salvar (Insert / Update)
+        async function saveStream(e) {
+            e.preventDefault();
             const id = document.getElementById('streamId').value;
+            const saveBtn = document.getElementById('saveBtn');
+            saveBtn.disabled = true;
+
             const payload = {
                 titulo: document.getElementById('titulo').value.trim(),
                 categoria: document.getElementById('categoria').value,
-                foto: document.getElementById('foto').value.trim(),
-                link_netflix: document.getElementById('link_netflix').value.trim(),
+                foto: uploadedBase64 || document.getElementById('fotoUrl').value.trim(),
+                link_youtube: document.getElementById('link_youtube').value.trim(),
                 link_prime: document.getElementById('link_prime').value.trim(),
                 link_crunchyroll: document.getElementById('link_crunchyroll').value.trim(),
-                link_disney: document.getElementById('link_disney').value.trim(),
-                link_youtube: document.getElementById('link_youtube').value.trim()
+                link_netflix: document.getElementById('link_netflix').value.trim(),
+                link_disney: document.getElementById('link_disney').value.trim()
             };
 
-            let error = null;
-
+            let error;
             if (id) {
-                const res = await supabaseClient
-                    .from('streams')
-                    .update(payload)
-                    .eq('id', Number(id));
-                error = res.error;
+                ({ error } = await db.from('streams').update(payload).eq('id', Number(id)));
             } else {
-                const res = await supabaseClient
-                    .from('streams')
-                    .insert([payload]);
-                error = res.error;
+                ({ error } = await db.from('streams').insert([payload]));
             }
 
-            btnSave.disabled = false;
+            saveBtn.disabled = false;
 
             if (error) {
-                alert('Erro ao salvar registro: ' + error.message);
+                alert('Erro ao salvar: ' + error.message);
                 return;
             }
 
-            streamModalInstance.hide();
-            await fetchStreams();
+            bsModal.hide();
+            loadStreams();
         }
 
-        // Excluir com confirmação obrigatória
-        async function deleteStream(id) {
-            const item = allStreams.find(s => s.id === id);
-            const titulo = item ? item.titulo : 'este item';
+        // Excluir com confirm obrigatório
+        async function deleteStream(id, titulo) {
+            if (!confirm(`Tem certeza que deseja excluir "${titulo}"?`)) return;
 
-            const confirmed = confirm(`Tem certeza que deseja excluir "${titulo}"? Esta ação não pode ser desfeita.`);
-            if (!confirmed) return;
-
-            const { error } = await supabaseClient
-                .from('streams')
-                .delete()
-                .eq('id', id);
-
+            const { error } = await db.from('streams').delete().eq('id', id);
             if (error) {
                 alert('Erro ao excluir: ' + error.message);
                 return;
             }
-
-            await fetchStreams();
+            loadStreams();
         }
 
-        // Utilitários de UI e Segurança
-        function showLoading(show) {
-            document.getElementById('loadingSpinner').classList.toggle('d-none', !show);
-        }
-
-        function showAlert(msg) {
-            const box = document.getElementById('alertBox');
-            box.textContent = msg;
-            box.classList.remove('d-none');
-        }
-
-        function hideAlert() {
-            document.getElementById('alertBox').classList.add('d-none');
-        }
-
+        // Helpers de segurança XSS
         function escapeHtml(str) {
-            if (!str) return '';
-            return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#039;');
+            return String(str || '').replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
+        }
+
+        function escapeAttr(str) {
+            return escapeHtml(str);
         }
     </script>
 </body>
