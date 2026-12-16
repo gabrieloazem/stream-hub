@@ -35,6 +35,7 @@ CREATE TABLE streams (
 - Filtro por plataforma
 - Filtro por Categoria
 - Cada item pode estar disponviveis em uma plataforma ou mais, nesse caso aparece o icone de hyperlink da plataforma
+- A foto pode ser um link ou um upload de uma foto
 
 # 5. Restrições
 - Toda exclusão deve ter um confirm antes
